@@ -1,0 +1,9 @@
+import { Link } from "react-router-dom";
+import { useShop } from "../context/ShopContext";
+
+export default function Cart() {
+  const { cart, cartTotal, updateQuantity, removeFromCart } = useShop();
+  return <div className="page-container"><div className="page-intro compact"><span className="eyebrow">YOUR SELECTION</span><h1>Your <em>bag.</em></h1><p>{cart.length} different items in your bag</p></div>
+    {cart.length ? <div className="cart-layout"><div className="cart-list">{cart.map(item=><div className="cart-item" key={item.id}><img src={item.thumbnail} alt={item.title}/><div className="cart-item-info"><Link to={`/products/${item.id}`}>{item.title}</Link><small>{item.category}</small><strong>${Number(item.price).toFixed(2)}</strong><div className="quantity-control"><button onClick={()=>updateQuantity(item.id,item.quantity-1)}>−</button><span>{item.quantity}</span><button onClick={()=>updateQuantity(item.id,item.quantity+1)}>+</button></div></div><button className="remove-button" onClick={()=>removeFromCart(item.id)} aria-label="Remove"><i className="bi bi-trash3"></i></button></div>)}</div><aside className="order-summary"><h3>Order summary</h3><div><span>Subtotal</span><b>${cartTotal.toFixed(2)}</b></div><div><span>Shipping</span><b>{cartTotal>=100?"Free":"$8.00"}</b></div><div className="summary-total"><span>Total</span><b>${(cartTotal+(cartTotal>=100?0:8)).toFixed(2)}</b></div><button className="btn-dark-pill w-100" onClick={()=>alert("Checkout is a frontend demo. No payment will be collected.")}>Continue to checkout <i className="bi bi-arrow-right"></i></button><p>Taxes calculated at checkout.</p></aside></div> : <div className="empty-state"><i className="bi bi-bag"></i><h3>Your bag is taking a little break.</h3><p>Find something you'll love and it'll show up here.</p><Link to="/products" className="btn-dark-pill">Explore the shop</Link></div>}
+  </div>;
+}

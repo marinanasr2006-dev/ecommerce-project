@@ -1,0 +1,23 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useShop } from "../context/ShopContext";
+
+export function CustomerLogin() {
+  const { login } = useShop(); const navigate = useNavigate();
+  const [form,setForm]=useState({username:"emilys",password:"emilyspass"}); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  async function submit(e){e.preventDefault();setError("");setBusy(true);try{await login(form.username,form.password);navigate("/");}catch(err){setError(err.response?.data?.message||"Could not sign in. Check your details.");}finally{setBusy(false);}}
+  return <AuthFrame title="Welcome back." subtitle="Good to see you again. Sign in to pick up where you left off."><form onSubmit={submit}><Field label="Username" value={form.username} onChange={v=>setForm({...form,username:v})}/><Field label="Password" type="password" value={form.password} onChange={v=>setForm({...form,password:v})}/>{error&&<div className="form-error">{error}</div>}<button className="btn-dark-pill w-100" disabled={busy}>{busy?"Signing in...":"Sign in"} <i className="bi bi-arrow-right"></i></button><p className="auth-switch">New around here? <Link to="/register">Create an account</Link></p><div className="demo-note">Demo customer: <b>emilys</b> / <b>emilyspass</b></div></form></AuthFrame>;
+}
+export function Register() {
+  const { register }=useShop();const navigate=useNavigate();const [error,setError]=useState("");
+  const [form,setForm]=useState({firstName:"",lastName:"",email:"",username:"",password:""});
+  function submit(e){e.preventDefault();if(Object.values(form).some(v=>!v.trim())){setError("Please complete every field.");return;}register(form);navigate("/");}
+  return <AuthFrame title="Come on in." subtitle="Create an account and make yourself at home."><form onSubmit={submit}><div className="row g-3"><div className="col-6"><Field label="First name" value={form.firstName} onChange={v=>setForm({...form,firstName:v})}/></div><div className="col-6"><Field label="Last name" value={form.lastName} onChange={v=>setForm({...form,lastName:v})}/></div></div><Field label="Email" type="email" value={form.email} onChange={v=>setForm({...form,email:v})}/><Field label="Username" value={form.username} onChange={v=>setForm({...form,username:v})}/><Field label="Password" type="password" value={form.password} onChange={v=>setForm({...form,password:v})}/>{error&&<div className="form-error">{error}</div>}<button className="btn-dark-pill w-100">Create account <i className="bi bi-arrow-right"></i></button><p className="auth-switch">Already a member? <Link to="/login">Sign in</Link></p><div className="demo-note">Registration is a frontend demo and is saved in this browser.</div></form></AuthFrame>;
+}
+export function AdminLogin() {
+  const {adminLogin}=useShop();const navigate=useNavigate();const [email,setEmail]=useState("admin@forma.com");const [password,setPassword]=useState("Admin123");const [error,setError]=useState("");
+  function submit(e){e.preventDefault();try{adminLogin(email,password);navigate("/admin");}catch(err){setError(err.message);}}
+  return <AuthFrame admin title="Your workspace." subtitle="Sign in to manage your Forma store."><form onSubmit={submit}><Field label="Admin email" type="email" value={email} onChange={setEmail}/><Field label="Password" type="password" value={password} onChange={setPassword}/>{error&&<div className="form-error">{error}</div>}<button className="btn-dark-pill w-100">Enter dashboard <i className="bi bi-arrow-right"></i></button><div className="demo-note">Demo admin: <b>admin@forma.com</b> / <b>Admin123</b></div><p className="auth-switch"><Link to="/">← Back to storefront</Link></p></form></AuthFrame>;
+}
+function Field({label,value,onChange,type="text"}){return <label className="auth-field">{label}<input required type={type} value={value} onChange={e=>onChange(e.target.value)}/></label>}
+function AuthFrame({title,subtitle,children,admin=false}){return <div className="auth-page"><div className="auth-visual"><div className="brand">forma<span>.</span></div><div><span className="eyebrow">A GOOD PLACE TO START</span><h2>Everyday,<br/><em>made better.</em></h2></div><small>{admin?"FORMA STORE MANAGEMENT":"Thoughtful finds for everyday living."}</small></div><div className="auth-form-side"><div className="auth-card"><Link to="/" className="back-link">← Back to shop</Link><span className="eyebrow">{admin?"ADMIN ACCESS":"YOUR FORMA ACCOUNT"}</span><h1>{title}</h1><p>{subtitle}</p>{children}{!admin&&<Link className="admin-entry" to="/admin/login">Admin access</Link>}</div></div></div>}

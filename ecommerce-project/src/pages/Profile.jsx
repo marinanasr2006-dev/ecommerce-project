@@ -1,0 +1,2 @@
+import { useShop } from "../context/ShopContext";
+export default function Profile(){const {user,logout}=useShop();return <div className="page-container profile-page"><span className="eyebrow">YOUR ACCOUNT</span><h1>Hello, <em>{user?.firstName}.</em></h1><div className="profile-card"><div className="profile-avatar">{user?.firstName?.[0]}</div><div><h3>{user?.firstName} {user?.lastName}</h3><p>{user?.email||"No email available"}</p><small>Customer account</small></div><button className="btn-outline-pill" onClick={logout}>Sign out</button></div></div>}
